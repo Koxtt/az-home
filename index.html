@@ -6,7 +6,7 @@
 <title>AZ Home</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0b1020; color: #fff;
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #24324a; color: #fff;
     font-family: "SamsungOne", "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 
   .wp { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #10151f center/cover no-repeat;
@@ -66,7 +66,7 @@
 <body>
 <div class="wp" id="wpA"></div><div class="wp" id="wpB"></div>
 <div id="shade"></div>
-<div id="clock"></div>
+<div id="clock">AZ Home</div>
 <div id="date"></div>
 <div id="shelf"></div>
 <div id="dock"></div>
@@ -80,7 +80,9 @@
 <div id="toast"></div>
 
 <script>
-window.onerror = function (m, u, l) { var d = document.createElement('div'); d.style.cssText = 'position:absolute;left:20px;bottom:20px;right:20px;color:#ff8;font:20px Arial;z-index:99'; d.textContent = 'Error: ' + m + ' (línea ' + l + ')'; document.body.appendChild(d); };
+window.onerror = function (m, u, l) { var d = document.createElement('div'); d.style.cssText = 'position:absolute;left:40px;top:40px;right:40px;color:#ff8;font:28px Arial;z-index:99;background:#000;padding:12px'; d.textContent = 'Error: ' + m + ' (linea ' + l + ')'; document.body.appendChild(d); };
+</script>
+<script>
 (function () {
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
