@@ -21,8 +21,8 @@
   #date { position: absolute; left: 98px; top: 146px; font-size: 22px; font-weight: 400; color: rgba(255,255,255,.85);
     text-shadow: 0 1px 8px rgba(0,0,0,.4); }
 
-  #dock { position: absolute; left: 96px; top: 560px; display: flex; gap: 22px; transition: opacity .3s, transform .4s cubic-bezier(.2,.8,.2,1); }
-  .tile { position: relative; width: 168px; height: 112px; border-radius: 18px; flex: none;
+  #dock { position: absolute; left: 96px; top: 560px; display: flex; transition: opacity .3s, transform .4s cubic-bezier(.2,.8,.2,1); }
+  .tile { position: relative; width: 168px; height: 112px; border-radius: 18px; flex: none; margin-right: 22px;
     display: flex; align-items: center; justify-content: center; overflow: hidden;
     box-shadow: 0 10px 24px rgba(0,0,0,.35);
     transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s; }
@@ -48,8 +48,8 @@
   #panelTitle { font-size: 34px; font-weight: 600; margin-bottom: 8px; }
   #panelSub { font-size: 20px; color: rgba(255,255,255,.55); margin-bottom: 44px; }
   #gridWrap { height: 780px; overflow: hidden; }
-  #grid { display: flex; flex-wrap: wrap; gap: 58px 30px; transition: transform .35s cubic-bezier(.2,.8,.2,1); padding: 14px; }
-  #grid .tile { overflow: visible; }
+  #grid { display: flex; flex-wrap: wrap; transition: transform .35s cubic-bezier(.2,.8,.2,1); padding: 14px; }
+  #grid .tile { overflow: visible; margin: 0 30px 58px 0; }
   #grid .face { position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 18px; overflow: hidden;
     display: flex; align-items: center; justify-content: center; }
   #grid .name { position: absolute; left: -10px; right: -10px; top: 124px; text-align: center; font-size: 19px; color: rgba(255,255,255,.75);
@@ -80,6 +80,7 @@
 <div id="toast"></div>
 
 <script>
+window.onerror = function (m, u, l) { var d = document.createElement('div'); d.style.cssText = 'position:absolute;left:20px;bottom:20px;right:20px;color:#ff8;font:20px Arial;z-index:99'; d.textContent = 'Error: ' + m + ' (línea ' + l + ')'; document.body.appendChild(d); };
 (function () {
   'use strict';
   var NS = 'http://www.w3.org/2000/svg';
