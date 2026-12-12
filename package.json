@@ -4,7 +4,7 @@
   "description": "Pantalla de inicio minimalista estilo Apple TV para Samsung Tizen, cargada como módulo de TizenBrew.",
   "packageType": "app",
   "appName": "AZ Home",
-  "appPath": "index.html",
+  "appPath": "app/index.html",
   "keys": [],
   "license": "MIT"
 }
