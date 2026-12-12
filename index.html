@@ -147,10 +147,12 @@ window.onerror = function (m, u, l) { var d = document.createElement('div'); d.s
     if (key === 'disney') return '<div class="txt" style="font-size:34px;color:#fff;font-style:italic">Disney+</div>';
     return null;
   }
-  function glyph(key, name) {
+  function glyph(key, name, iconId) {
     var w = document.createElement('div');
     if (LOGOS[key]) w.innerHTML = svgLogo(key, 58, LOGO_FILL[key] || '#fff');
-    else w.innerHTML = wordmark(key) || ('<div class="txt" style="font-size:' + (name.length > 9 ? 24 : 30) + 'px;color:#fff;padding:0 12px">' + esc(name) + '</div>');
+    else if (wordmark(key)) w.innerHTML = wordmark(key);
+    else if (iconId) w.innerHTML = '<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center"><div class="txt" style="font-size:24px;color:#fff;padding:0 12px">' + esc(name) + '</div><img src="' + API + '/icon?id=' + encodeURIComponent(iconId) + '" style="position:absolute;max-width:96px;max-height:84px" onload="this.previousSibling.style.visibility=\'hidden\'" onerror="this.style.display=\'none\'"></div>';
+    else w.innerHTML = '<div class="txt" style="font-size:' + (name.length > 9 ? 24 : 30) + 'px;color:#fff;padding:0 12px">' + esc(name) + '</div>';
     return w.firstChild;
   }
   function shelfLogo(app) {
@@ -162,6 +164,16 @@ window.onerror = function (m, u, l) { var d = document.createElement('div'); d.s
 
   function colorFor(id) { var h = 0; for (var k = 0; k < id.length; k++) h = (h * 31 + id.charCodeAt(k)) >>> 0; return PALETTE[h % PALETTE.length]; }
 
+  var API = 'http://127.0.0.1:8085';
+  function xhr(path, cb) {
+    try {
+      var r = new XMLHttpRequest(); r.open('GET', API + path, true); r.timeout = 6000;
+      r.onload = function () { var j = null; try { j = JSON.parse(r.responseText); } catch (e) {} cb(r.status === 200 ? null : (j && j.error) || ('HTTP ' + r.status), j); };
+      r.onerror = function () { cb('sin conexión con el servicio'); };
+      r.ontimeout = function () { cb('tiempo agotado'); };
+      r.send();
+    } catch (e) { cb(e.message); }
+  }
   var apps = [], dock = [], inGrid = false, dcol = 0, gi = 0, COLS = 8;
   function $(id) { return document.getElementById(id); }
   function hasTizen() { return typeof tizen !== 'undefined' && tizen.application; }
@@ -177,7 +189,7 @@ window.onerror = function (m, u, l) { var d = document.createElement('div'); d.s
     var face = t;
     if (grid) { face = document.createElement('div'); face.className = 'face'; t.appendChild(face); }
     face.style.background = app.bg;
-    face.appendChild(glyph(app.key, app.name));
+    face.appendChild(glyph(app.key, app.name, app.icon ? app.id : null));
     if (grid) {
       var p = document.createElement('div'); p.className = 'pin'; t.appendChild(p);
       var n = document.createElement('div'); n.className = 'name'; n.textContent = app.name; t.appendChild(n);
@@ -216,7 +228,11 @@ window.onerror = function (m, u, l) { var d = document.createElement('div'); d.s
   function currentApp() { return inGrid ? apps[gi] : byId(dock[dcol]); }
 
   function launch(app) {
-    if (!hasTizen()) { toast('Abriendo ' + app.name); return; }
+    if (!hasTizen()) {
+      toast('Abriendo ' + app.name + '…');
+      xhr('/launch?id=' + encodeURIComponent(app.id), function (err) { if (err) toast('No se pudo abrir ' + app.name + ': ' + err); });
+      return;
+    }
     try { tizen.application.launch(app.id, function () {}, function () { toast('No se pudo abrir ' + app.name); }); }
     catch (e) { toast('No se pudo abrir ' + app.name); }
   }
@@ -271,7 +287,7 @@ window.onerror = function (m, u, l) { var d = document.createElement('div'); d.s
   function keyFromName(n) { n = (n || '').toLowerCase(); for (var i = 0; i < NAME_KEYS.length; i++) if (n.indexOf(NAME_KEYS[i][0]) >= 0) return NAME_KEYS[i][1]; return ''; }
   function entry(id, name) {
     var key = KNOWN[id] || keyFromName(name), b = key ? BRAND[key] : null;
-    return { id: id, key: key || '', name: b ? b.n : name, bg: b ? b.bg : colorFor(id) };
+    return { id: id, key: key || '', name: b ? b.n : name, bg: b ? (b.bg) : '#2c2c2e', icon: false };
   }
   function fallbackApps() {
     var seen = {}, out = [];
@@ -285,19 +301,30 @@ window.onerror = function (m, u, l) { var d = document.createElement('div'); d.s
 
   nextWall(); setInterval(nextWall, 90000); tick(); setInterval(tick, 10000);
 
+  function fromInfos(infos) {
+    var list = [], seen = {};
+    for (var i = 0; i < infos.length; i++) {
+      var a = infos[i];
+      if (!a.show || !a.name || /tizenbrew/i.test(a.name) || /^org\.tizen\./.test(a.id)) continue;
+      var e = entry(a.id, a.name), key = e.name.toLowerCase(); if (seen[key]) continue; seen[key] = 1;
+      e.icon = !!(a.icon || a.iconPath);
+      list.push(e);
+    }
+    return list;
+  }
+  var tries = 0;
+  function loadFromService() {
+    xhr('/apps', function (err, data) {
+      if (!err && data && data.length) { init(fromInfos(data)); return; }
+      if (++tries < 12) { setTimeout(loadFromService, 800); return; }
+      init(fallbackApps()); toast('No se pudo leer la lista de apps (' + err + ')');
+    });
+  }
   if (hasTizen() && tizen.application.getAppsInfo) {
-    tizen.application.getAppsInfo(function (infos) {
-      var list = [], seen = {};
-      for (var i = 0; i < infos.length; i++) {
-        var a = infos[i];
-        if (!a.show || !a.name || /tizenbrew/i.test(a.name) || /^org\.tizen\./.test(a.id)) continue;
-        var e = entry(a.id, a.name), key = e.name.toLowerCase(); if (seen[key]) continue; seen[key] = 1;
-        list.push(e);
-      }
-      init(list.length ? list : fallbackApps());
-    }, function () { init(fallbackApps()); });
+    tizen.application.getAppsInfo(function (infos) { var l = fromInfos(infos); init(l.length ? l : fallbackApps()); }, function () { loadFromService(); });
   } else {
     init(fallbackApps());
+    loadFromService();
   }
 })();
 </script>
