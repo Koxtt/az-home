@@ -6,269 +6,290 @@
 <title>AZ Home</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; color: #fff;
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0b1020; color: #fff;
     font-family: "SamsungOne", "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 
-  #glow { position: absolute; left: -10%; top: -30%; width: 120%; height: 110%; pointer-events: none;
-    background: radial-gradient(ellipse at 35% 40%, var(--glow, #2a2a2a) 0%, transparent 60%);
-    opacity: .55; transition: background .6s ease; }
+  .wp { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #10151f center/cover no-repeat;
+    opacity: 0; transition: opacity 1.6s ease, transform 30s linear; transform: scale(1.0); }
+  .wp.on { opacity: 1; transform: scale(1.06); }
+  #shade { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none;
+    background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,.05) 28%, rgba(0,0,0,.1) 45%, rgba(0,0,0,.6) 100%);
+    transition: background .4s; }
 
-  header { position: absolute; top: 56px; left: 96px; right: 96px; display: flex; justify-content: space-between; align-items: flex-start; }
-  #greet { font-size: 30px; font-weight: 300; color: rgba(255,255,255,.6); letter-spacing: .5px; }
-  #clockbox { text-align: right; }
-  #clock { font-size: 64px; font-weight: 200; letter-spacing: 1px; line-height: 1; }
-  #date { font-size: 24px; font-weight: 300; color: rgba(255,255,255,.55); margin-top: 8px; }
+  #clock { position: absolute; left: 96px; top: 70px; font-size: 64px; font-weight: 300; letter-spacing: .5px; line-height: 1;
+    text-shadow: 0 2px 12px rgba(0,0,0,.35); }
+  #date { position: absolute; left: 98px; top: 146px; font-size: 22px; font-weight: 400; color: rgba(255,255,255,.85);
+    text-shadow: 0 1px 8px rgba(0,0,0,.4); }
 
-  #shelf { position: absolute; left: 96px; top: 330px; transition: opacity .3s, transform .4s; }
-  #shelfName { font-size: 96px; font-weight: 600; letter-spacing: -2px; line-height: 1; }
-  #shelfHint { font-size: 26px; font-weight: 300; color: rgba(255,255,255,.5); margin-top: 18px; }
-
-  #stage { position: absolute; left: 0; right: 0; top: 0; bottom: 0; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
-  body.grid #stage { transform: translateY(-560px); }
-  body.grid #shelf { opacity: 0; }
-
-  #dockWrap { position: absolute; left: 64px; right: 64px; top: 640px; height: 300px; border-radius: 48px;
-    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); }
-  #dock { position: absolute; left: 40px; right: 40px; top: 46px; display: flex; gap: 40px; }
-
-  #gridTitle { position: absolute; left: 96px; top: 1000px; font-size: 28px; font-weight: 500; color: rgba(255,255,255,.55); }
-  #grid { position: absolute; left: 96px; right: 96px; top: 1060px; display: flex; flex-wrap: wrap; gap: 40px 40px; }
-
-  .tile { position: relative; width: 300px; height: 180px; border-radius: 26px; flex: none;
+  #dock { position: absolute; left: 96px; top: 560px; display: flex; gap: 22px; transition: opacity .3s, transform .4s cubic-bezier(.2,.8,.2,1); }
+  .tile { position: relative; width: 168px; height: 112px; border-radius: 18px; flex: none;
     display: flex; align-items: center; justify-content: center; overflow: hidden;
-    background: #1c1c1e; transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
-  .tile .lbl { font-size: 34px; font-weight: 600; letter-spacing: -.5px; padding: 0 20px; text-align: center; }
-  .tile img { width: 100%; height: 100%; object-fit: cover; }
-  .tile .pin { position: absolute; top: 12px; right: 14px; width: 12px; height: 12px; border-radius: 6px; background: rgba(255,255,255,.85); display: none; }
-  #grid .tile.pinned .pin { display: block; }
-  .tile.focus { transform: scale(1.12); z-index: 2;
-    box-shadow: 0 30px 60px rgba(0,0,0,.6), 0 0 0 4px rgba(255,255,255,.9); }
-  .tile .name { position: absolute; left: 0; right: 0; bottom: -46px; text-align: center; font-size: 22px; color: rgba(255,255,255,.8); opacity: 0; transition: opacity .2s; }
-  #grid .tile { margin-bottom: 40px; overflow: visible; }
-  #grid .tile .face { position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 26px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-  #grid .tile.focus .name { opacity: 1; }
+    box-shadow: 0 10px 24px rgba(0,0,0,.35);
+    transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s; }
+  .tile svg { display: block; }
+  .tile .txt { font-weight: 700; letter-spacing: -.5px; text-align: center; line-height: 1; }
+  .tile.focus { transform: scale(1.16); z-index: 2; box-shadow: 0 22px 44px rgba(0,0,0,.5), 0 0 0 4px #fff; }
+  #label { display: none; position: absolute; left: 96px; top: 712px; font-size: 24px; font-weight: 500; color: #fff;
+    text-shadow: 0 1px 8px rgba(0,0,0,.5); transition: opacity .2s, left .22s cubic-bezier(.2,.8,.2,1); }
 
-  #toast { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%) translateY(40px); opacity: 0;
-    padding: 18px 34px; border-radius: 40px; background: rgba(40,40,42,.92); font-size: 24px; transition: all .3s; }
+  #shelf { position: absolute; left: 96px; top: 330px; height: 170px; display: flex; align-items: flex-end; transition: opacity .25s; }
+  #shelf svg { height: 130px; width: auto; filter: drop-shadow(0 4px 18px rgba(0,0,0,.45)); }
+  #shelf .word { font-size: 104px; font-weight: 700; letter-spacing: -3px; line-height: 1; text-shadow: 0 4px 22px rgba(0,0,0,.45); }
+  body.grid #shelf { opacity: 0; }
+  #hint { position: absolute; left: 0; right: 0; bottom: 46px; text-align: center; font-size: 19px; color: rgba(255,255,255,.75);
+    text-shadow: 0 1px 6px rgba(0,0,0,.5); transition: opacity .3s; }
+
+  /* Panel de todas las apps */
+  #panel { position: absolute; left: 0; right: 0; bottom: 0; height: 1080px; padding: 120px 96px 0;
+    background: rgba(8,10,18,.72); opacity: 0; transform: translateY(60px); pointer-events: none;
+    transition: opacity .35s, transform .35s cubic-bezier(.2,.8,.2,1); }
+  body.grid #panel { opacity: 1; transform: translateY(0); }
+  body.grid #dock, body.grid #label, body.grid #hint { opacity: 0; }
+  #panelTitle { font-size: 34px; font-weight: 600; margin-bottom: 8px; }
+  #panelSub { font-size: 20px; color: rgba(255,255,255,.55); margin-bottom: 44px; }
+  #gridWrap { height: 780px; overflow: hidden; }
+  #grid { display: flex; flex-wrap: wrap; gap: 58px 30px; transition: transform .35s cubic-bezier(.2,.8,.2,1); padding: 14px; }
+  #grid .tile { overflow: visible; }
+  #grid .face { position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 18px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; }
+  #grid .name { position: absolute; left: -10px; right: -10px; top: 124px; text-align: center; font-size: 19px; color: rgba(255,255,255,.75);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #grid .tile.focus .name { color: #fff; }
+  #grid .pin { position: absolute; top: 9px; right: 10px; width: 10px; height: 10px; border-radius: 5px; background: #fff; display: none; box-shadow: 0 0 6px rgba(0,0,0,.5); }
+  #grid .tile.pinned .pin { display: block; }
+
+  #toast { position: absolute; left: 50%; top: 60px; transform: translateX(-50%) translateY(-30px); opacity: 0;
+    padding: 16px 30px; border-radius: 40px; background: rgba(20,20,24,.85); font-size: 22px; transition: all .3s; }
   #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  #hint { position: absolute; left: 96px; bottom: 44px; font-size: 20px; color: rgba(255,255,255,.35); transition: opacity .3s; }
-  body.grid #hint { opacity: 0; }
 </style>
 </head>
 <body>
-<div id="glow"></div>
-<div id="stage">
-  <header>
-    <div id="greet"></div>
-    <div id="clockbox"><div id="clock"></div><div id="date"></div></div>
-  </header>
-  <div id="shelf"><div id="shelfName"></div><div id="shelfHint"></div></div>
-  <div id="dockWrap"><div id="dock"></div></div>
-  <div id="gridTitle">▼ Todas las apps · mantén OK para fijar o quitar del dock</div>
-  <div id="grid"></div>
+<div class="wp" id="wpA"></div><div class="wp" id="wpB"></div>
+<div id="shade"></div>
+<div id="clock"></div>
+<div id="date"></div>
+<div id="shelf"></div>
+<div id="dock"></div>
+<div id="label"></div>
+<div id="hint">Usa las flechas para moverte · OK para abrir · ▼ todas las apps</div>
+<div id="panel">
+  <div id="panelTitle">Todas las apps</div>
+  <div id="panelSub">OK abre · mantén OK para poner o quitar del inicio · Atrás para volver</div>
+  <div id="gridWrap"><div id="grid"></div></div>
 </div>
 <div id="toast"></div>
 
 <script>
 (function () {
   'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
 
-  // Apps conocidas: id de Samsung, nombre y color de marca.
+  /* ---------- Fondos: paisajes (fotos libres de Unsplash vía picsum.photos) ---------- */
+  var WALLS = [1015, 1036, 1018, 10, 1043, 29, 16, 1039, 110, 1050, 15, 1044, 28, 1016, 11, 1051, 112, 1022];
+  var wIdx = Math.floor(Math.random() * WALLS.length), wFront = 'wpA';
+  function wallUrl(i) { return 'https://picsum.photos/id/' + WALLS[i % WALLS.length] + '/1920/1080'; }
+  function nextWall() {
+    var url = wallUrl(wIdx++), img = new Image();
+    img.onload = function () {
+      var back = wFront === 'wpA' ? 'wpB' : 'wpA', bEl = document.getElementById(back), fEl = document.getElementById(wFront);
+      bEl.style.transition = 'none'; bEl.classList.remove('on'); bEl.style.backgroundImage = 'url(' + url + ')';
+      void bEl.offsetWidth; bEl.style.transition = ''; bEl.classList.add('on'); fEl.classList.remove('on'); wFront = back;
+    };
+    img.src = url;
+  }
+
+  /* ---------- Apps ---------- */
   var KNOWN = {
-    '111299001912':   { n: 'YouTube',     c: '#ff0000' },
-    '3201907018807':  { n: 'Netflix',     c: '#e50914' },
-    '11101200001':    { n: 'Netflix',     c: '#e50914' },
-    '3201910019365':  { n: 'Prime Video', c: '#00a8e1' },
-    '3201901017640':  { n: 'Disney+',     c: '#113ccf' },
-    '3201601007230':  { n: 'Max',         c: '#002be7' },
-    '3201807016597':  { n: 'Apple TV',    c: '#2c2c2e' },
-    '3201606009684':  { n: 'Spotify',     c: '#1db954' },
-    '3201512006963':  { n: 'Plex',        c: '#e5a00d' },
-    '3201908019041':  { n: 'Apple Music', c: '#fa2d48' },
-    '3202203026841':  { n: 'Paramount+',  c: '#0064ff' },
-    '3201710015037':  { n: 'Twitch',      c: '#9146ff' },
-    '111477001142':   { n: 'Crunchyroll', c: '#f47521' },
-    '3202110025305':  { n: 'Star+',       c: '#c724b1' }
+    '3201907018807': 'netflix', '11101200001': 'netflix',
+    '111299001912': 'youtube',
+    '3201910019365': 'prime',
+    '3201606009684': 'spotify',
+    '3201807016597': 'appletv',
+    '3201901017640': 'disney',
+    '3201601007230': 'max',
+    '3201512006963': 'plex',
+    '3201710015037': 'twitch',
+    '111477001142': 'crunchyroll',
+    '3202203026841': 'paramountplus'
   };
-  var DEFAULT_DOCK = ['111299001912', '3201907018807', '3201910019365', '3201901017640', '3201606009684'];
+  var BRAND = {
+    netflix:     { n: 'Netflix',     bg: '#141414' },
+    youtube:     { n: 'YouTube',     bg: '#ff0000' },
+    prime:       { n: 'Prime Video', bg: '#1a98ff' },
+    spotify:     { n: 'Spotify',     bg: '#121212' },
+    appletv:     { n: 'Apple TV',    bg: '#1c1c1e' },
+    disney:      { n: 'Disney+',     bg: '#0c1c5c' },
+    max:         { n: 'Max',         bg: '#0026ff' },
+    plex:        { n: 'Plex',        bg: '#1f1f1f' },
+    twitch:      { n: 'Twitch',      bg: '#9146ff' },
+    crunchyroll: { n: 'Crunchyroll', bg: '#f47521' },
+    paramountplus: { n: 'Paramount+', bg: '#0064ff' },
+    applemusic:  { n: 'Apple Music', bg: '#fa2d48' },
+    youtubemusic:{ n: 'YouTube Music', bg: '#ff0000' },
+    tiktok:      { n: 'TikTok',      bg: '#000000' },
+    deezer:      { n: 'Deezer',      bg: '#a238ff' },
+    tubi:        { n: 'Tubi',        bg: '#7408ff' }
+  };
+  var DEFAULT_DOCK = ['3201907018807', '111299001912', '3201910019365', '3201606009684', '3201807016597'];
   var PALETTE = ['#5e5ce6', '#30b0c7', '#ff9f0a', '#34c759', '#ff375f', '#64d2ff', '#bf5af2', '#ffd60a'];
 
-  var apps = [];          // {id, name, color, icon}
-  var dock = [];          // ids
-  var row = 0, col = 0;   // row 0 = dock, row >=1 = grid rows
-  var COLS = 5;
+  var LOGOS = {"netflix": "m5.398 0 8.348 23.602c2.346.059 4.856.398 4.856.398L10.113 0H5.398zm8.489 0v9.172l4.715 13.33V0h-4.715zM5.398 1.5V24c1.873-.225 2.81-.312 4.715-.398V14.83L5.398 1.5z", "youtube": "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z", "spotify": "M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z", "appletv": "M20.57 17.735h-1.815l-3.34-9.203h1.633l2.02 5.987c.075.231.273.9.586 2.012l.297-.997.33-1.006 2.094-6.004H24zm-5.344-.066a5.76 5.76 0 0 1-1.55.207c-1.23 0-1.84-.693-1.84-2.087V9.646h-1.063V8.532h1.121V7.081l1.476-.602v2.062h1.707v1.113H13.38v5.805c0 .446.074.75.214.932.14.182.396.264.75.264.207 0 .495-.041.883-.115zm-7.29-5.343c.017 1.764 1.55 2.358 1.567 2.366-.017.042-.248.842-.808 1.658-.487.71-.99 1.418-1.79 1.435-.783.016-1.03-.462-1.93-.462-.89 0-1.17.445-1.913.478-.758.025-1.344-.775-1.838-1.484-.998-1.451-1.765-4.098-.734-5.88.51-.89 1.426-1.451 2.416-1.46.75-.016 1.468.512 1.93.512.461 0 1.327-.627 2.234-.536.38.016 1.452.157 2.136 1.154-.058.033-1.278.743-1.27 2.219M6.468 7.988c.404-.495.685-1.18.61-1.864-.585.025-1.294.388-1.723.883-.38.437-.71 1.138-.619 1.806.652.05 1.328-.338 1.732-.825Z", "max": "M1.769 0A1.77 1.77 0 0 0 0 1.769V22.23A1.77 1.77 0 0 0 1.769 24H22.23A1.77 1.77 0 0 0 24 22.231V1.77A1.77 1.77 0 0 0 22.231 0zm12.485 3.28a4.301 4.301 0 0 1 4.3 4.302 4.301 4.301 0 0 1-1.993 3.63 6.085 6.085 0 0 1 1.054 3.422 6.085 6.085 0 0 1-6.085 6.085 6.085 6.085 0 0 1-6.085-6.085 6.085 6.085 0 0 1 4.66-5.916 4.301 4.301 0 0 1-.152-1.136 4.301 4.301 0 0 1 4.301-4.301zm0 1.849a2.453 2.453 0 0 0-2.453 2.453 2.453 2.453 0 0 0 2.453 2.453 2.453 2.453 0 0 0 2.453-2.453 2.453 2.453 0 0 0-2.453-2.453zm-2.724 5.268a4.237 4.237 0 0 0-4.237 4.237 4.237 4.237 0 0 0 4.237 4.237 4.237 4.237 0 0 0 4.237-4.237 4.237 4.237 0 0 0-4.237-4.237zm.032 2.54a1.781 1.781 0 1 1 0 3.562 1.781 1.781 0 0 1 0-3.562Z", "plex": "M3.987 8.409c-.96 0-1.587.28-2.12.933v-.72H0v8.88s.038.018.127.037c.138.03.821.187 1.331-.249.441-.377.542-.814.542-1.318v-1.283c.533.573 1.147.813 2 .813 1.84 0 3.253-1.493 3.253-3.48 0-2.12-1.36-3.613-3.266-3.613Zm16.748 5.595.406.591c.391.614.894.906 1.492.908.621-.012 1.064-.562 1.226-.755 0 0-.307-.27-.686-.72-.517-.614-1.214-1.755-1.24-1.803l-1.198 1.779Zm-3.205-1.955c0-2.08-1.52-3.64-3.52-3.64s-3.467 1.587-3.467 3.573a3.48 3.48 0 0 0 3.507 3.52c1.413 0 2.626-.84 3.253-2.293h-2.04l-.093.093c-.427.4-.72.533-1.227.533-.787 0-1.373-.506-1.453-1.266h4.986c.04-.214.054-.307.054-.52Zm-7.671-.219c0 .769.11 1.701.868 2.722l.056.069c-.306.526-.742.88-1.248.88-.399 0-.814-.211-1.138-.579a2.177 2.177 0 0 1-.538-1.441V6.409H9.86l-.001 5.421Zm9.283 3.46h-2.39l2.247-3.332-2.247-3.335h2.39l2.248 3.335-2.248 3.332Zm1.593-1.286Zm-17.162-.342c-.933 0-1.68-.773-1.68-1.72s.76-1.666 1.68-1.666c.92 0 1.68.733 1.68 1.68 0 .946-.733 1.706-1.68 1.706Zm18.361-1.974L24 8.622h-2.391l-.87 1.293 1.195 1.773Zm-9.404-.466c.16-.706.72-1.133 1.493-1.133.773 0 1.373.467 1.507 1.133h-3Z", "twitch": "M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z", "crunchyroll": "M2.909 13.436C2.914 7.61 7.642 2.893 13.468 2.898c5.576.005 10.137 4.339 10.51 9.819q.021-.351.022-.706C24.007 5.385 18.64.006 12.012 0S.007 5.36 0 11.988 5.36 23.994 11.988 24q.412 0 .815-.027c-5.526-.338-9.9-4.928-9.894-10.538Zm16.284.155a4.1 4.1 0 0 1-4.095-4.103 4.1 4.1 0 0 1 2.712-3.855 8.95 8.95 0 0 0-4.187-1.037 9.007 9.007 0 1 0 8.997 9.016q-.001-.847-.15-1.651a4.1 4.1 0 0 1-3.278 1.63Z", "paramountplus": "M16.347 21.373c.057-.084.151-.314-.025-.74l-.53-1.428c-.073-.182.084-.293.19-.173 0 0 1.004 1.157 1.264 1.64l.495.822c.425.028 1.6.06 2.732.06a3.26 3.26 0 0 1-.316-.364c-1.93-2.392-3.154-3.724-3.166-3.737-.391-.426-.572-.508-.87-.643a4.82 4.82 0 0 1-.138-.065v.364c0 .047-.057.073-.086.022l-2.846-5.001a1.598 1.598 0 0 0-.508-.587l-.277-.194-1.354 3.123c.212 0 .354.216.27.409l-1.25 2.893h1.147c.443 0 .883.087 1.294.255l.302.125s-.913 1.878-.913 2.867c0 .181.028.362.075.534h2.104l-.096-.595s1.266.294 2.502.413M12 2.437c-6.627 0-12 5.373-12 12 0 2.669.873 5.133 2.346 7.126.503-.218.783-.542.983-.791l2.234-2.858a.467.467 0 0 1 .179-.138l.336-.146 3.674-4.659.534-.417 1.094-1.524a.482.482 0 0 1 .101-.102l.478-.347a.34.34 0 0 1 .398-.004l.578.407c.308.216.557.504.726.84l2.322 4.077c.051.09.09.129.182.174.454.227.732.268 1.33.913.277.304 1.495 1.666 3.203 3.784.236.318.538.588.963.783A11.948 11.948 0 0 0 24 14.437c0-6.627-5.373-12-12-12M3.236 15.1l-.778-.253-.48.662v-.818l-.778-.253.778-.253v-.818l.48.662.778-.253-.48.662Zm-.185 2.676-.252.778-.253-.778h-.818l.661-.481-.253-.777.663.48.66-.48-.252.777.662.481Zm.156-6.195.253.778-.661-.48-.663.48.253-.778-.66-.48h.817l.253-.778.252.777h.818Zm1.314-1.76L4.04 9.16l-.778.253.48-.661-.48-.663.778.254.48-.662v.818l.778.253-.777.252Zm2.045-2.862-.253.777-.252-.777h-.818l.662-.48-.253-.778.661.48.661-.48-.252.777.662.48Zm2.577-1.313-.48.661V5.49l-.779-.254.778-.253v-.817l.48.66.78-.253-.481.663.48.66zm3.265-.75.253.778-.661-.48-.662.48.252-.777-.66-.481h.818L12 3.637l.252.778h.818zm2.93.595v.816l-.481-.661-.777.252.48-.662-.48-.662.777.253.48-.66v.817l.779.252zm5.426 8.285.778.253.48-.662v.818l.778.253-.778.253v.818l-.48-.662-.778.253.48-.662zm-3.077-6.04-.253-.777h-.818l.662-.48-.253-.778.662.48.662-.48-.254.778.662.48h-.818zm1.792 2.086v-.818l-.777-.252.777-.253V7.68l.481.662.777-.254-.48.663.48.66-.777-.252zm1.469 1.278.253-.777.254.777h.816l-.66.481.252.778-.662-.48-.661.48.253-.778-.662-.48zm.506 6.676-.253.778-.253-.778h-.817l.662-.481-.253-.777.66.48.663-.48-.253.777.661.481zm-12.08-.615.76-1.588c.024-.048-.032-.108-.067-.067l-.664.668c-.313.329-.847 1.25-.95 1.421l-.808 1.335a.109.109 0 0 1 .1.162l-.739 1.238c-.18.309.145.523.189.452 1.157-1.868 1.832-1.719 1.832-1.719l.387-.897c.022-.047-.001-.1-.05-.12-.12-.05-.316-.27.01-.885z", "applemusic": "M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 00-1.877-.726 10.496 10.496 0 00-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026-.747.043-1.49.123-2.193.4-1.336.53-2.3 1.452-2.865 2.78-.192.448-.292.925-.363 1.408-.056.392-.088.785-.1 1.18 0 .032-.007.062-.01.093v12.223c.01.14.017.283.027.424.05.815.154 1.624.497 2.373.65 1.42 1.738 2.353 3.234 2.801.42.127.856.187 1.293.228.555.053 1.11.06 1.667.06h11.03a12.5 12.5 0 001.57-.1c.822-.106 1.596-.35 2.295-.81a5.046 5.046 0 001.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8 0-7.595-.003-11.393zm-6.423 3.99v5.712c0 .417-.058.827-.244 1.206-.29.59-.76.962-1.388 1.14-.35.1-.706.157-1.07.173-.95.045-1.773-.6-1.943-1.536a1.88 1.88 0 011.038-2.022c.323-.16.67-.25 1.018-.324.378-.082.758-.153 1.134-.24.274-.063.457-.23.51-.516a.904.904 0 00.02-.193c0-1.815 0-3.63-.002-5.443a.725.725 0 00-.026-.185c-.04-.15-.15-.243-.304-.234-.16.01-.318.035-.475.066-.76.15-1.52.303-2.28.456l-2.325.47-1.374.278c-.016.003-.032.01-.048.013-.277.077-.377.203-.39.49-.002.042 0 .086 0 .13-.002 2.602 0 5.204-.003 7.805 0 .42-.047.836-.215 1.227-.278.64-.77 1.04-1.434 1.233-.35.1-.71.16-1.075.172-.96.036-1.755-.6-1.92-1.544-.14-.812.23-1.685 1.154-2.075.357-.15.73-.232 1.108-.31.287-.06.575-.116.86-.177.383-.083.583-.323.6-.714v-.15c0-2.96 0-5.922.002-8.882 0-.123.013-.25.042-.37.07-.285.273-.448.546-.518.255-.066.515-.112.774-.165.733-.15 1.466-.296 2.2-.444l2.27-.46c.67-.134 1.34-.27 2.01-.403.22-.043.442-.088.663-.106.31-.025.523.17.554.482.008.073.012.148.012.223.002 1.91.002 3.822 0 5.732z", "youtubemusic": "M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104zm0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772zM9.684 15.54V8.46L15.816 12l-6.132 3.54z", "tiktok": "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z", "deezer": "M.693 10.024c.381 0 .693-1.256.693-2.807 0-1.55-.312-2.807-.693-2.807C.312 4.41 0 5.666 0 7.217s.312 2.808.693 2.808ZM21.038 1.56c-.364 0-.684.805-.91 2.096C19.765 1.446 19.184 0 18.526 0c-.78 0-1.464 2.036-1.784 5-.312-2.158-.788-3.536-1.325-3.536-.745 0-1.386 2.704-1.62 6.472-.442-1.932-1.083-3.145-1.793-3.145s-1.35 1.213-1.793 3.145c-.242-3.76-.874-6.463-1.628-6.463-.537 0-1.013 1.378-1.325 3.535C6.938 2.036 6.262 0 5.474 0c-.658 0-1.247 1.447-1.602 3.665-.217-1.291-.546-2.105-.91-2.105-.675 0-1.221 2.807-1.221 6.272 0 3.466.546 6.273 1.221 6.273.277 0 .537-.476.736-1.273.32 2.928.996 4.938 1.776 4.938.606 0 1.143-1.204 1.507-3.11.251 3.622.875 6.195 1.602 6.195.46 0 .875-1.023 1.187-2.677C10.142 21.6 11 24 12.004 24c1.005 0 1.863-2.4 2.235-5.822.312 1.654.727 2.677 1.186 2.677.728 0 1.352-2.573 1.603-6.195.364 1.906.9 3.11 1.507 3.11.78 0 1.455-2.01 1.775-4.938.208.797.46 1.273.737 1.273.675 0 1.22-2.807 1.22-6.273-.008-3.457-.553-6.272-1.23-6.272ZM23.307 10.024c.381 0 .693-1.256.693-2.807 0-1.55-.312-2.807-.693-2.807-.381 0-.693 1.256-.693 2.807s.312 2.808.693 2.808Z", "tubi": "M16.696 15.272v-.752c.4.548 1.107.917 1.934.917 1.475 0 2.28-.956 2.28-2.865 0-1.714-.893-2.858-2.235-2.858-.851 0-1.55.347-1.979.908v-2.06h-2.674v6.71zm1.57-2.614c0 .827-.337 1.275-.827 1.275-.486 0-.837-.452-.837-1.275s.342-1.28.837-1.28c.495 0 .828.452.828 1.28zM6.94 9.988v3.6c0 1.236.754 1.841 1.955 1.841.959 0 1.625-.396 2.028-1.064v.91h2.597V9.989h-2.675v3.14c0 .493-.346.693-.666.693-.321 0-.568-.192-.568-.655V9.989Zm14.39 0H24v5.276h-2.67ZM6.553 11.136c0 .781-.635 1.415-1.42 1.415-.783 0-1.419-.634-1.419-1.415 0-.782.636-1.415 1.42-1.415.784 0 1.42.633 1.42 1.415zM3.49 9.702v2.668c.005.653.327.924.976.924.225 0 .526-.053.672-.166v1.931c-.49.243-.869.378-1.535.378 0 0-.069 0-.18-.006l-.003.006c-1.614 0-2.51-1.035-2.482-2.686v-.47H0V9.99h.92V8.563h2.569Z"};
+  var LOGO_FILL = { netflix: '#e50914', youtube: '#fff', spotify: '#1ed760', appletv: '#fff', max: '#fff', plex: '#e5a00d',
+    twitch: '#fff', crunchyroll: '#fff', paramountplus: '#fff', applemusic: '#fff', youtubemusic: '#fff', tiktok: '#fff', deezer: '#fff', tubi: '#fff' };
+  function svgLogo(key, size, fill) {
+    return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '"><path fill="' + fill + '" d="' + LOGOS[key] + '"/></svg>';
+  }
+  function wordmark(key) {
+    if (key === 'prime') return '<div class="txt" style="font-size:26px;color:#fff">prime<br><span style="font-weight:400;font-size:22px">video</span></div>';
+    if (key === 'disney') return '<div class="txt" style="font-size:34px;color:#fff;font-style:italic">Disney+</div>';
+    return null;
+  }
+  function glyph(key, name) {
+    var w = document.createElement('div');
+    if (LOGOS[key]) w.innerHTML = svgLogo(key, 58, LOGO_FILL[key] || '#fff');
+    else w.innerHTML = wordmark(key) || ('<div class="txt" style="font-size:' + (name.length > 9 ? 24 : 30) + 'px;color:#fff;padding:0 12px">' + esc(name) + '</div>');
+    return w.firstChild;
+  }
+  function shelfLogo(app) {
+    var sh = document.getElementById('shelf');
+    if (LOGOS[app.key]) sh.innerHTML = svgLogo(app.key, 130, '#fff') + '<div class="word" style="margin-left:34px">' + esc(app.name) + '</div>';
+    else sh.innerHTML = '<div class="word">' + esc(app.name) + '</div>';
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
+  function colorFor(id) { var h = 0; for (var k = 0; k < id.length; k++) h = (h * 31 + id.charCodeAt(k)) >>> 0; return PALETTE[h % PALETTE.length]; }
+
+  var apps = [], dock = [], inGrid = false, dcol = 0, gi = 0, COLS = 8;
   function $(id) { return document.getElementById(id); }
   function hasTizen() { return typeof tizen !== 'undefined' && tizen.application; }
-
-  function loadDock() {
-    try { var d = JSON.parse(localStorage.getItem('azhome.dock')); if (d && d.length) return d; } catch (e) {}
-    return DEFAULT_DOCK.slice();
-  }
-  function saveDock() { try { localStorage.setItem('azhome.dock', JSON.stringify(dock)); } catch (e) {} }
-
-  function colorFor(id, i) {
-    if (KNOWN[id]) return KNOWN[id].c;
-    var h = 0; for (var k = 0; k < id.length; k++) h = (h * 31 + id.charCodeAt(k)) >>> 0;
-    return PALETTE[h % PALETTE.length];
-  }
-
-  function toast(msg) {
-    var t = $('toast'); t.textContent = msg; t.className = 'show';
-    clearTimeout(toast._t); toast._t = setTimeout(function () { t.className = ''; }, 2200);
-  }
-
   function byId(id) { for (var i = 0; i < apps.length; i++) if (apps[i].id === id) return apps[i]; return null; }
 
-  function makeTile(app, inGrid) {
-    var t = document.createElement('div');
-    t.className = 'tile' + (inGrid && dock.indexOf(app.id) >= 0 ? ' pinned' : '');
-    var face = inGrid ? document.createElement('div') : t;
-    if (inGrid) { face.className = 'face'; t.appendChild(face); }
-    face.style.background = 'linear-gradient(145deg,' + app.color + ',' + shade(app.color, -35) + ')';
-    var l = document.createElement('div'); l.className = 'lbl'; l.textContent = app.name; face.appendChild(l);
-    if (app.icon) {
-      var img = new Image();
-      img.onload = function () { face.innerHTML = ''; face.style.background = '#1c1c1e'; face.appendChild(img); };
-      img.src = app.icon;
+  function loadDock() { try { var d = JSON.parse(localStorage.getItem('azhome.dock2')); if (d && d.length) return d; } catch (e) {} return DEFAULT_DOCK.slice(); }
+  function saveDock() { try { localStorage.setItem('azhome.dock2', JSON.stringify(dock)); } catch (e) {} }
+
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.className = 'show'; clearTimeout(toast._t); toast._t = setTimeout(function () { t.className = ''; }, 2000); }
+
+  function makeTile(app, grid) {
+    var t = document.createElement('div'); t.className = 'tile' + (grid && dock.indexOf(app.id) >= 0 ? ' pinned' : '');
+    var face = t;
+    if (grid) { face = document.createElement('div'); face.className = 'face'; t.appendChild(face); }
+    face.style.background = app.bg;
+    face.appendChild(glyph(app.key, app.name));
+    if (grid) {
+      var p = document.createElement('div'); p.className = 'pin'; t.appendChild(p);
+      var n = document.createElement('div'); n.className = 'name'; n.textContent = app.name; t.appendChild(n);
     }
-    var p = document.createElement('div'); p.className = 'pin'; t.appendChild(p);
-    if (inGrid) { var nm = document.createElement('div'); nm.className = 'name'; nm.textContent = app.name; t.appendChild(nm); }
     return t;
   }
 
-  function shade(hex, pct) {
-    var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-    function f(v) { return Math.max(0, Math.min(255, Math.round(v + v * pct / 100))); }
-    return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')';
-  }
-
   function render() {
-    var d = $('dock'), g = $('grid');
-    d.innerHTML = ''; g.innerHTML = '';
     dock = dock.filter(function (id) { return byId(id); });
+    var d = $('dock'), g = $('grid'); d.innerHTML = ''; g.innerHTML = '';
     dock.forEach(function (id) { d.appendChild(makeTile(byId(id), false)); });
     apps.forEach(function (a) { g.appendChild(makeTile(a, true)); });
-    clampFocus(); paint();
-  }
-
-  function dockTiles() { return $('dock').children; }
-  function gridTiles() { return $('grid').children; }
-  function gridRows() { return Math.ceil(gridTiles().length / COLS); }
-
-  function clampFocus() {
-    if (row === 0) { if (!dockTiles().length) { row = 1; } else col = Math.min(col, dockTiles().length - 1); }
-    if (row > 0) {
-      row = Math.min(row, Math.max(1, gridRows()));
-      var last = gridTiles().length - (row - 1) * COLS;
-      col = Math.max(0, Math.min(col, Math.min(COLS, last) - 1));
-    }
-  }
-
-  function current() {
-    if (row === 0) return { el: dockTiles()[col], app: byId(dock[col]) };
-    var i = (row - 1) * COLS + col;
-    return { el: gridTiles()[i], app: apps[i] };
+    dcol = Math.max(0, Math.min(dcol, dock.length - 1));
+    gi = Math.max(0, Math.min(gi, apps.length - 1));
+    if (!dock.length) inGrid = true;
+    paint();
   }
 
   function paint() {
-    var all = document.querySelectorAll('.tile.focus');
-    for (var i = 0; i < all.length; i++) all[i].classList.remove('focus');
-    var c = current(); if (!c.el) return;
-    c.el.classList.add('focus');
-    document.body.classList.toggle('grid', row > 0);
-    $('shelfName').textContent = c.app.name;
-    $('shelfHint').textContent = 'OK para abrir';
-    $('glow').style.setProperty('--glow', c.app.color);
-    var stage = $('stage');
-    if (row > 1) stage.style.transform = 'translateY(' + (-560 - (row - 1) * 260) + 'px)';
-    else stage.style.transform = '';
+    var f = document.querySelectorAll('.tile.focus'); for (var i = 0; i < f.length; i++) f[i].classList.remove('focus');
+    document.body.classList.toggle('grid', inGrid);
+    if (inGrid) {
+      var t = $('grid').children[gi]; if (t) t.classList.add('focus');
+      var rowIdx = Math.floor(gi / COLS);
+      $('grid').style.transform = 'translateY(' + (-Math.max(0, rowIdx - 2) * 170) + 'px)';
+    } else {
+      var dt = $('dock').children[dcol]; if (!dt) return;
+      dt.classList.add('focus');
+      var a = byId(dock[dcol]);
+      $('label').textContent = a ? a.name : '';
+      if (a) shelfLogo(a);
+      $('label').style.left = (96 + dcol * (168 + 22)) + 'px';
+    }
   }
 
+  function currentApp() { return inGrid ? apps[gi] : byId(dock[dcol]); }
+
   function launch(app) {
-    if (!hasTizen()) { toast('Abriendo ' + app.name + ' (vista previa)'); return; }
-    try {
-      tizen.application.launch(app.id, function () {}, function (e) { toast('No se pudo abrir ' + app.name); });
-    } catch (e) { toast('No se pudo abrir ' + app.name); }
+    if (!hasTizen()) { toast('Abriendo ' + app.name); return; }
+    try { tizen.application.launch(app.id, function () {}, function () { toast('No se pudo abrir ' + app.name); }); }
+    catch (e) { toast('No se pudo abrir ' + app.name); }
   }
 
   function togglePin(app) {
     var i = dock.indexOf(app.id);
-    if (i >= 0) { dock.splice(i, 1); toast(app.name + ' quitado del dock'); }
-    else { if (dock.length >= 6) dock.pop(); dock.push(app.id); toast(app.name + ' fijado en el dock'); }
+    if (i >= 0) { dock.splice(i, 1); toast(app.name + ' quitado del inicio'); }
+    else { if (dock.length >= 7) { toast('El inicio ya tiene 7 apps'); return; } dock.push(app.id); toast(app.name + ' agregado al inicio'); }
     saveDock(); render();
   }
 
-  // OK corto = abrir, OK sostenido = fijar/quitar del dock
   var okTimer = null, okLong = false, okDown = false;
   document.addEventListener('keydown', function (e) {
     var k = e.keyCode;
     if (k === 13) {
-      e.preventDefault();
-      if (okDown) return;
-      okDown = true; okLong = false;
-      okTimer = setTimeout(function () { okLong = true; var c = current(); if (c.app) togglePin(c.app); }, 700);
+      e.preventDefault(); if (okDown) return; okDown = true; okLong = false;
+      okTimer = setTimeout(function () { okLong = true; var a = currentApp(); if (a) togglePin(a); }, 700);
       return;
     }
-    if (k === 37) col--;
-    else if (k === 39) col++;
-    else if (k === 38) { if (row > 0) row--; }
-    else if (k === 40) { if (row < gridRows()) row++; }
-    else if (k === 10009 || k === 8 || k === 27) { if (row > 0) { row = 0; col = 0; } }
-    else return;
-    e.preventDefault();
-    if (col < 0) col = 0;
-    clampFocus(); paint();
+    if (inGrid) {
+      if (k === 37) { if (gi % COLS > 0) gi--; }
+      else if (k === 39) { if (gi % COLS < COLS - 1 && gi < apps.length - 1) gi++; }
+      else if (k === 38) { if (gi >= COLS) gi -= COLS; else if (dock.length) inGrid = false; }
+      else if (k === 40) { if (gi + COLS < apps.length) gi += COLS; }
+      else if (k === 10009 || k === 8 || k === 27) { if (dock.length) inGrid = false; }
+      else return;
+    } else {
+      if (k === 37) { if (dcol > 0) dcol--; }
+      else if (k === 39) { if (dcol < dock.length - 1) dcol++; }
+      else if (k === 40) { inGrid = true; }
+      else return;
+    }
+    e.preventDefault(); paint();
   });
   document.addEventListener('keyup', function (e) {
     if (e.keyCode !== 13) return;
     okDown = false; clearTimeout(okTimer);
-    if (!okLong) { var c = current(); if (c.app) launch(c.app); }
+    if (!okLong) { var a = currentApp(); if (a) launch(a); }
   });
 
   function tick() {
     var d = new Date(), h = d.getHours(), m = d.getMinutes();
-    var h12 = h % 12 || 12;
-    $('clock').textContent = h12 + ':' + (m < 10 ? '0' : '') + m;
+    $('clock').textContent = (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
     var dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
     var meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-    var ds = dias[d.getDay()]; ds = ds.charAt(0).toUpperCase() + ds.slice(1);
-    $('date').textContent = ds + ', ' + d.getDate() + ' de ' + meses[d.getMonth()];
-    $('greet').textContent = h < 12 ? 'Buenos días' : (h < 19 ? 'Buenas tardes' : 'Buenas noches');
+    $('date').textContent = dias[d.getDay()] + ', ' + d.getDate() + ' de ' + meses[d.getMonth()];
   }
 
+  var NAME_KEYS = [['netflix','netflix'],['youtube music','youtubemusic'],['youtube','youtube'],['prime','prime'],['spotify','spotify'],
+    ['apple tv','appletv'],['apple music','applemusic'],['disney','disney'],['hbo','max'],['max','max'],['plex','plex'],['twitch','twitch'],
+    ['crunchyroll','crunchyroll'],['paramount','paramountplus'],['tiktok','tiktok'],['deezer','deezer'],['tubi','tubi']];
+  function keyFromName(n) { n = (n || '').toLowerCase(); for (var i = 0; i < NAME_KEYS.length; i++) if (n.indexOf(NAME_KEYS[i][0]) >= 0) return NAME_KEYS[i][1]; return ''; }
+  function entry(id, name) {
+    var key = KNOWN[id] || keyFromName(name), b = key ? BRAND[key] : null;
+    return { id: id, key: key || '', name: b ? b.n : name, bg: b ? b.bg : colorFor(id) };
+  }
   function fallbackApps() {
     var seen = {}, out = [];
-    Object.keys(KNOWN).forEach(function (id) {
-      if (seen[KNOWN[id].n]) return; seen[KNOWN[id].n] = 1;
-      out.push({ id: id, name: KNOWN[id].n, color: KNOWN[id].c, icon: null });
-    });
+    Object.keys(KNOWN).forEach(function (id) { var k = KNOWN[id]; if (seen[k]) return; seen[k] = 1; out.push(entry(id, BRAND[k].n)); });
     return out;
   }
-
   function init(list) {
-    apps = list;
-    apps.sort(function (a, b) {
-      var ka = KNOWN[a.id] ? 0 : 1, kb = KNOWN[b.id] ? 0 : 1;
-      return ka - kb || a.name.localeCompare(b.name);
-    });
-    dock = loadDock();
-    render();
+    apps = list.sort(function (a, b) { return (a.key ? 0 : 1) - (b.key ? 0 : 1) || a.name.localeCompare(b.name); });
+    dock = loadDock(); render();
   }
 
-  // Registrar teclas de color por si el control las manda
-  try { if (typeof tizen !== 'undefined' && tizen.tvinputdevice) tizen.tvinputdevice.registerKeyBatch(['ColorF0Red']); } catch (e) {}
-
-  tick(); setInterval(tick, 10000);
+  nextWall(); setInterval(nextWall, 90000); tick(); setInterval(tick, 10000);
 
   if (hasTizen() && tizen.application.getAppsInfo) {
     tizen.application.getAppsInfo(function (infos) {
-      var list = [], seenName = {};
+      var list = [], seen = {};
       for (var i = 0; i < infos.length; i++) {
         var a = infos[i];
         if (!a.show || !a.name || /tizenbrew/i.test(a.name) || /^org\.tizen\./.test(a.id)) continue;
-        var key = a.name.toLowerCase(); if (seenName[key]) continue; seenName[key] = 1;
-        list.push({ id: a.id, name: KNOWN[a.id] ? KNOWN[a.id].n : a.name, color: colorFor(a.id), icon: a.iconPath || null });
+        var e = entry(a.id, a.name), key = e.name.toLowerCase(); if (seen[key]) continue; seen[key] = 1;
+        list.push(e);
       }
       init(list.length ? list : fallbackApps());
     }, function () { init(fallbackApps()); });
