@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920">
+<title>AZ Home</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; color: #fff;
+    font-family: "SamsungOne", "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+
+  #glow { position: absolute; left: -10%; top: -30%; width: 120%; height: 110%; pointer-events: none;
+    background: radial-gradient(ellipse at 35% 40%, var(--glow, #2a2a2a) 0%, transparent 60%);
+    opacity: .55; transition: background .6s ease; }
+
+  header { position: absolute; top: 56px; left: 96px; right: 96px; display: flex; justify-content: space-between; align-items: flex-start; }
+  #greet { font-size: 30px; font-weight: 300; color: rgba(255,255,255,.6); letter-spacing: .5px; }
+  #clockbox { text-align: right; }
+  #clock { font-size: 64px; font-weight: 200; letter-spacing: 1px; line-height: 1; }
+  #date { font-size: 24px; font-weight: 300; color: rgba(255,255,255,.55); margin-top: 8px; }
+
+  #shelf { position: absolute; left: 96px; top: 330px; transition: opacity .3s, transform .4s; }
+  #shelfName { font-size: 96px; font-weight: 600; letter-spacing: -2px; line-height: 1; }
+  #shelfHint { font-size: 26px; font-weight: 300; color: rgba(255,255,255,.5); margin-top: 18px; }
+
+  #stage { position: absolute; left: 0; right: 0; top: 0; bottom: 0; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+  body.grid #stage { transform: translateY(-560px); }
+  body.grid #shelf { opacity: 0; }
+
+  #dockWrap { position: absolute; left: 64px; right: 64px; top: 640px; height: 300px; border-radius: 48px;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); }
+  #dock { position: absolute; left: 40px; right: 40px; top: 46px; display: flex; gap: 40px; }
+
+  #gridTitle { position: absolute; left: 96px; top: 1000px; font-size: 28px; font-weight: 500; color: rgba(255,255,255,.55); }
+  #grid { position: absolute; left: 96px; right: 96px; top: 1060px; display: flex; flex-wrap: wrap; gap: 40px 40px; }
+
+  .tile { position: relative; width: 300px; height: 180px; border-radius: 26px; flex: none;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    background: #1c1c1e; transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
+  .tile .lbl { font-size: 34px; font-weight: 600; letter-spacing: -.5px; padding: 0 20px; text-align: center; }
+  .tile img { width: 100%; height: 100%; object-fit: cover; }
+  .tile .pin { position: absolute; top: 12px; right: 14px; width: 12px; height: 12px; border-radius: 6px; background: rgba(255,255,255,.85); display: none; }
+  #grid .tile.pinned .pin { display: block; }
+  .tile.focus { transform: scale(1.12); z-index: 2;
+    box-shadow: 0 30px 60px rgba(0,0,0,.6), 0 0 0 4px rgba(255,255,255,.9); }
+  .tile .name { position: absolute; left: 0; right: 0; bottom: -46px; text-align: center; font-size: 22px; color: rgba(255,255,255,.8); opacity: 0; transition: opacity .2s; }
+  #grid .tile { margin-bottom: 40px; overflow: visible; }
+  #grid .tile .face { position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: 26px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  #grid .tile.focus .name { opacity: 1; }
+
+  #toast { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%) translateY(40px); opacity: 0;
+    padding: 18px 34px; border-radius: 40px; background: rgba(40,40,42,.92); font-size: 24px; transition: all .3s; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #hint { position: absolute; left: 96px; bottom: 44px; font-size: 20px; color: rgba(255,255,255,.35); transition: opacity .3s; }
+  body.grid #hint { opacity: 0; }
+</style>
+</head>
+<body>
+<div id="glow"></div>
+<div id="stage">
+  <header>
+    <div id="greet"></div>
+    <div id="clockbox"><div id="clock"></div><div id="date"></div></div>
+  </header>
+  <div id="shelf"><div id="shelfName"></div><div id="shelfHint"></div></div>
+  <div id="dockWrap"><div id="dock"></div></div>
+  <div id="gridTitle">▼ Todas las apps · mantén OK para fijar o quitar del dock</div>
+  <div id="grid"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // Apps conocidas: id de Samsung, nombre y color de marca.
+  var KNOWN = {
+    '111299001912':   { n: 'YouTube',     c: '#ff0000' },
+    '3201907018807':  { n: 'Netflix',     c: '#e50914' },
+    '11101200001':    { n: 'Netflix',     c: '#e50914' },
+    '3201910019365':  { n: 'Prime Video', c: '#00a8e1' },
+    '3201901017640':  { n: 'Disney+',     c: '#113ccf' },
+    '3201601007230':  { n: 'Max',         c: '#002be7' },
+    '3201807016597':  { n: 'Apple TV',    c: '#2c2c2e' },
+    '3201606009684':  { n: 'Spotify',     c: '#1db954' },
+    '3201512006963':  { n: 'Plex',        c: '#e5a00d' },
+    '3201908019041':  { n: 'Apple Music', c: '#fa2d48' },
+    '3202203026841':  { n: 'Paramount+',  c: '#0064ff' },
+    '3201710015037':  { n: 'Twitch',      c: '#9146ff' },
+    '111477001142':   { n: 'Crunchyroll', c: '#f47521' },
+    '3202110025305':  { n: 'Star+',       c: '#c724b1' }
+  };
+  var DEFAULT_DOCK = ['111299001912', '3201907018807', '3201910019365', '3201901017640', '3201606009684'];
+  var PALETTE = ['#5e5ce6', '#30b0c7', '#ff9f0a', '#34c759', '#ff375f', '#64d2ff', '#bf5af2', '#ffd60a'];
+
+  var apps = [];          // {id, name, color, icon}
+  var dock = [];          // ids
+  var row = 0, col = 0;   // row 0 = dock, row >=1 = grid rows
+  var COLS = 5;
+
+  function $(id) { return document.getElementById(id); }
+  function hasTizen() { return typeof tizen !== 'undefined' && tizen.application; }
+
+  function loadDock() {
+    try { var d = JSON.parse(localStorage.getItem('azhome.dock')); if (d && d.length) return d; } catch (e) {}
+    return DEFAULT_DOCK.slice();
+  }
+  function saveDock() { try { localStorage.setItem('azhome.dock', JSON.stringify(dock)); } catch (e) {} }
+
+  function colorFor(id, i) {
+    if (KNOWN[id]) return KNOWN[id].c;
+    var h = 0; for (var k = 0; k < id.length; k++) h = (h * 31 + id.charCodeAt(k)) >>> 0;
+    return PALETTE[h % PALETTE.length];
+  }
+
+  function toast(msg) {
+    var t = $('toast'); t.textContent = msg; t.className = 'show';
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.className = ''; }, 2200);
+  }
+
+  function byId(id) { for (var i = 0; i < apps.length; i++) if (apps[i].id === id) return apps[i]; return null; }
+
+  function makeTile(app, inGrid) {
+    var t = document.createElement('div');
+    t.className = 'tile' + (inGrid && dock.indexOf(app.id) >= 0 ? ' pinned' : '');
+    var face = inGrid ? document.createElement('div') : t;
+    if (inGrid) { face.className = 'face'; t.appendChild(face); }
+    face.style.background = 'linear-gradient(145deg,' + app.color + ',' + shade(app.color, -35) + ')';
+    var l = document.createElement('div'); l.className = 'lbl'; l.textContent = app.name; face.appendChild(l);
+    if (app.icon) {
+      var img = new Image();
+      img.onload = function () { face.innerHTML = ''; face.style.background = '#1c1c1e'; face.appendChild(img); };
+      img.src = app.icon;
+    }
+    var p = document.createElement('div'); p.className = 'pin'; t.appendChild(p);
+    if (inGrid) { var nm = document.createElement('div'); nm.className = 'name'; nm.textContent = app.name; t.appendChild(nm); }
+    return t;
+  }
+
+  function shade(hex, pct) {
+    var n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    function f(v) { return Math.max(0, Math.min(255, Math.round(v + v * pct / 100))); }
+    return 'rgb(' + f(r) + ',' + f(g) + ',' + f(b) + ')';
+  }
+
+  function render() {
+    var d = $('dock'), g = $('grid');
+    d.innerHTML = ''; g.innerHTML = '';
+    dock = dock.filter(function (id) { return byId(id); });
+    dock.forEach(function (id) { d.appendChild(makeTile(byId(id), false)); });
+    apps.forEach(function (a) { g.appendChild(makeTile(a, true)); });
+    clampFocus(); paint();
+  }
+
+  function dockTiles() { return $('dock').children; }
+  function gridTiles() { return $('grid').children; }
+  function gridRows() { return Math.ceil(gridTiles().length / COLS); }
+
+  function clampFocus() {
+    if (row === 0) { if (!dockTiles().length) { row = 1; } else col = Math.min(col, dockTiles().length - 1); }
+    if (row > 0) {
+      row = Math.min(row, Math.max(1, gridRows()));
+      var last = gridTiles().length - (row - 1) * COLS;
+      col = Math.max(0, Math.min(col, Math.min(COLS, last) - 1));
+    }
+  }
+
+  function current() {
+    if (row === 0) return { el: dockTiles()[col], app: byId(dock[col]) };
+    var i = (row - 1) * COLS + col;
+    return { el: gridTiles()[i], app: apps[i] };
+  }
+
+  function paint() {
+    var all = document.querySelectorAll('.tile.focus');
+    for (var i = 0; i < all.length; i++) all[i].classList.remove('focus');
+    var c = current(); if (!c.el) return;
+    c.el.classList.add('focus');
+    document.body.classList.toggle('grid', row > 0);
+    $('shelfName').textContent = c.app.name;
+    $('shelfHint').textContent = 'OK para abrir';
+    $('glow').style.setProperty('--glow', c.app.color);
+    var stage = $('stage');
+    if (row > 1) stage.style.transform = 'translateY(' + (-560 - (row - 1) * 260) + 'px)';
+    else stage.style.transform = '';
+  }
+
+  function launch(app) {
+    if (!hasTizen()) { toast('Abriendo ' + app.name + ' (vista previa)'); return; }
+    try {
+      tizen.application.launch(app.id, function () {}, function (e) { toast('No se pudo abrir ' + app.name); });
+    } catch (e) { toast('No se pudo abrir ' + app.name); }
+  }
+
+  function togglePin(app) {
+    var i = dock.indexOf(app.id);
+    if (i >= 0) { dock.splice(i, 1); toast(app.name + ' quitado del dock'); }
+    else { if (dock.length >= 6) dock.pop(); dock.push(app.id); toast(app.name + ' fijado en el dock'); }
+    saveDock(); render();
+  }
+
+  // OK corto = abrir, OK sostenido = fijar/quitar del dock
+  var okTimer = null, okLong = false, okDown = false;
+  document.addEventListener('keydown', function (e) {
+    var k = e.keyCode;
+    if (k === 13) {
+      e.preventDefault();
+      if (okDown) return;
+      okDown = true; okLong = false;
+      okTimer = setTimeout(function () { okLong = true; var c = current(); if (c.app) togglePin(c.app); }, 700);
+      return;
+    }
+    if (k === 37) col--;
+    else if (k === 39) col++;
+    else if (k === 38) { if (row > 0) row--; }
+    else if (k === 40) { if (row < gridRows()) row++; }
+    else if (k === 10009 || k === 8 || k === 27) { if (row > 0) { row = 0; col = 0; } }
+    else return;
+    e.preventDefault();
+    if (col < 0) col = 0;
+    clampFocus(); paint();
+  });
+  document.addEventListener('keyup', function (e) {
+    if (e.keyCode !== 13) return;
+    okDown = false; clearTimeout(okTimer);
+    if (!okLong) { var c = current(); if (c.app) launch(c.app); }
+  });
+
+  function tick() {
+    var d = new Date(), h = d.getHours(), m = d.getMinutes();
+    var h12 = h % 12 || 12;
+    $('clock').textContent = h12 + ':' + (m < 10 ? '0' : '') + m;
+    var dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    var meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    var ds = dias[d.getDay()]; ds = ds.charAt(0).toUpperCase() + ds.slice(1);
+    $('date').textContent = ds + ', ' + d.getDate() + ' de ' + meses[d.getMonth()];
+    $('greet').textContent = h < 12 ? 'Buenos días' : (h < 19 ? 'Buenas tardes' : 'Buenas noches');
+  }
+
+  function fallbackApps() {
+    var seen = {}, out = [];
+    Object.keys(KNOWN).forEach(function (id) {
+      if (seen[KNOWN[id].n]) return; seen[KNOWN[id].n] = 1;
+      out.push({ id: id, name: KNOWN[id].n, color: KNOWN[id].c, icon: null });
+    });
+    return out;
+  }
+
+  function init(list) {
+    apps = list;
+    apps.sort(function (a, b) {
+      var ka = KNOWN[a.id] ? 0 : 1, kb = KNOWN[b.id] ? 0 : 1;
+      return ka - kb || a.name.localeCompare(b.name);
+    });
+    dock = loadDock();
+    render();
+  }
+
+  // Registrar teclas de color por si el control las manda
+  try { if (typeof tizen !== 'undefined' && tizen.tvinputdevice) tizen.tvinputdevice.registerKeyBatch(['ColorF0Red']); } catch (e) {}
+
+  tick(); setInterval(tick, 10000);
+
+  if (hasTizen() && tizen.application.getAppsInfo) {
+    tizen.application.getAppsInfo(function (infos) {
+      var list = [], seenName = {};
+      for (var i = 0; i < infos.length; i++) {
+        var a = infos[i];
+        if (!a.show || !a.name || /tizenbrew/i.test(a.name) || /^org\.tizen\./.test(a.id)) continue;
+        var key = a.name.toLowerCase(); if (seenName[key]) continue; seenName[key] = 1;
+        list.push({ id: a.id, name: KNOWN[a.id] ? KNOWN[a.id].n : a.name, color: colorFor(a.id), icon: a.iconPath || null });
+      }
+      init(list.length ? list : fallbackApps());
+    }, function () { init(fallbackApps()); });
+  } else {
+    init(fallbackApps());
+  }
+})();
+</script>
+</body>
+</html>
